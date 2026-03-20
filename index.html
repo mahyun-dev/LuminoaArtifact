@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#07071a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="루미노아 아티팩트">
+  <title>루미노아 아티팩트</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     CANVAS (Particle Effects)
+     ══════════════════════════════════════════════ -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ══════════════════════════════════════════════
+     LOADING SCREEN
+     ══════════════════════════════════════════════ -->
+<div id="screen-loading">
+  <div class="loading-logo">루미노아</div>
+  <div class="loading-sub">A R T I F A C T</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar-fill" id="loading-bar"></div>
+  </div>
+  <div class="loading-tip" id="loading-tip">아티팩트의 힘을 해방하라...</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SETUP SCREEN
+     ══════════════════════════════════════════════ -->
+<div id="screen-setup">
+  <div class="setup-box">
+    <div class="setup-logo">⚡ 루미노아 아티팩트</div>
+    <p class="setup-desc">
+      손끝에서 피어나는 빛의 조각,<br>
+      루미노아가 열어주는 무한의 강화
+    </p>
+    <input
+      class="input-field"
+      id="nickname-input"
+      type="text"
+      maxlength="12"
+      placeholder="닉네임을 입력하세요 (2-12자)"
+      autocomplete="off"
+    >
+    <button class="btn btn-primary btn-lg btn-w100" id="btn-start">
+      게임 시작
+    </button>
+    <p style="font-size:0.72rem;color:var(--text-sm);text-align:center">
+      시작 보너스: 💎 50,000 Lua · 🛡️ 보호석 5개 · 📜 성공 주문서 3개
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     GAME CONTAINER
+     ══════════════════════════════════════════════ -->
+<div id="game-container" class="hidden">
+
+  <!-- HUD -->
+  <header class="game-hud">
+    <div class="hud-left">
+      <div class="hud-name" id="hud-nickname">모험가</div>
+      <div class="hud-title" id="hud-title"></div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-lua" id="hud-lua">
+        <span>💎</span><span id="hud-lua-amount">0</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="hud-badge" id="btn-attendance" title="출석 체크">
+        📅
+        <div class="hud-badge-dot" id="attendance-dot"></div>
+      </div>
+      <div class="hud-badge" id="btn-settings" title="설정">⚙️</div>
+    </div>
+  </header>
+
+  <!-- SCREENS -->
+  <div class="game-screens">
+
+    <!-- ─── ENHANCE (강화) ─────────────────────── -->
+    <div id="screen-enhance" class="game-screen active">
+      <div class="enhance-layout">
+
+        <!-- Artifact Stage -->
+        <div class="artifact-stage" id="artifact-stage">
+          <div class="orb-container" id="orb-container">
+            <div class="orb-ring orb-ring-1"></div>
+            <div class="orb-ring orb-ring-2"></div>
+            <div class="orb-ring orb-ring-3"></div>
+            <div class="orb-core" id="orb-core">
+              <span class="orb-level-text" id="orb-level">+0</span>
+            </div>
+          </div>
+          <div class="artifact-grade-badge" id="grade-badge">⚪ Normal</div>
+          <div class="artifact-name" id="artifact-name">빛의 파편</div>
+        </div>
+
+        <!-- Info Cells -->
+        <div class="enhance-info">
+          <div class="info-cell">
+            <div class="info-label">성공 확률</div>
+            <div class="info-value" id="info-rate" style="color:var(--green)">100%</div>
+            <div class="rate-bar-wrap">
+              <div class="rate-bar-fill" id="rate-bar" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">강화 비용</div>
+            <div class="info-value" id="info-cost" style="color:var(--accent)">100 Lua</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">실패 패널티</div>
+            <div class="info-value" id="info-penalty" style="font-size:0.9rem">없음</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">총 시도 / 성공</div>
+            <div class="info-value" id="info-stats" style="font-size:0.85rem;color:var(--text-sm)">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="enhance-options">
+          <div class="option-row">
+            <div>
+              <div class="option-label">🛡️ 보호석 사용</div>
+              <div class="option-count" id="opt-shield-count">보유: 5개 · +11~+20 파괴 방지</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="opt-protection">
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <div>
+              <div class="option-label">📜 성공 주문서 사용</div>
+              <div class="option-count" id="opt-scroll-count">보유: 3개 · 성공률 +20%</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="opt-scroll">
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <div>
+              <div class="option-label">🔒 안전 강화</div>
+              <div class="option-count" id="opt-safety-count">보유: 2개 · +11~+15 하락 방지</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="opt-safety">
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Enhance Button -->
+        <button class="btn-enhance" id="btn-enhance">
+          ⚡ 강화 시작
+        </button>
+
+        <!-- History Log -->
+        <div class="card">
+          <div class="card-title">강화 기록</div>
+          <div class="enhance-log" id="enhance-log">
+            <div style="color:var(--text-sm);text-align:center;font-size:0.78rem;padding:8px">
+              기록이 없습니다
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /screen-enhance -->
+
+    <!-- ─── BATTLE (대결) ──────────────────────── -->
+    <div id="screen-battle" class="game-screen">
+
+      <!-- Matchmaking View -->
+      <div id="battle-matchmaking">
+        <div class="match-header">
+          <h2>⚔️ 대결의 장</h2>
+          <p>상대를 선택하고 승리하면 루아를 획득합니다</p>
+        </div>
+
+        <!-- Player's battle stats -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">내 전투 능력치</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div class="info-cell" style="text-align:center;padding:10px">
+              <div class="info-label">HP</div>
+              <div class="info-value" id="ps-hp" style="font-size:0.9rem">500</div>
+            </div>
+            <div class="info-cell" style="text-align:center;padding:10px">
+              <div class="info-label">공격력</div>
+              <div class="info-value" id="ps-atk" style="font-size:0.9rem;color:var(--red)">50</div>
+            </div>
+            <div class="info-cell" style="text-align:center;padding:10px">
+              <div class="info-label">방어력</div>
+              <div class="info-value" id="ps-def" style="font-size:0.9rem;color:var(--cyan)">20</div>
+            </div>
+            <div class="info-cell" style="text-align:center;padding:10px">
+              <div class="info-label">속도</div>
+              <div class="info-value" id="ps-spd" style="font-size:0.9rem;color:var(--accent)">10</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PvP Record -->
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">전적</div>
+          <div style="display:flex;gap:1px;text-align:center">
+            <div style="flex:1">
+              <div style="font-size:1.4rem;font-weight:800;color:var(--green)" id="pvp-wins">0</div>
+              <div style="font-size:0.72rem;color:var(--text-sm)">승</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:1.4rem;font-weight:800;color:var(--red)" id="pvp-losses">0</div>
+              <div style="font-size:0.72rem;color:var(--text-sm)">패</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:1.4rem;font-weight:800;color:var(--accent)" id="pvp-rating">1000</div>
+              <div style="font-size:0.72rem;color:var(--text-sm)">레이팅</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opponent cards -->
+        <div class="sec-header">
+          <div class="sec-title">대결 상대 선택</div>
+          <button class="btn btn-ghost btn-sm" id="btn-refresh-match">🔄 새로고침</button>
+        </div>
+        <div class="opponent-list" id="opponent-list"></div>
+      </div>
+
+      <!-- Active Battle View -->
+      <div id="battle-active" class="hidden">
+        <div class="battle-arena">
+
+          <!-- VS Row -->
+          <div class="arena-vs-row">
+            <!-- Player -->
+            <div class="fighter-card is-player">
+              <div class="fighter-avatar" id="ba-player-avatar">🧙</div>
+              <div class="fighter-name" id="ba-player-name">나</div>
+              <div class="fighter-level" id="ba-player-level">+0 Normal</div>
+              <div class="hp-bar-label">
+                <span>HP</span>
+                <span id="ba-player-hp-text">500/500</span>
+              </div>
+              <div class="hp-bar-wrap">
+                <div class="hp-bar-fill hp-bar-player" id="ba-player-hp" style="width:100%"></div>
+              </div>
+            </div>
+
+            <div class="vs-badge">VS</div>
+
+            <!-- Enemy -->
+            <div class="fighter-card is-opponent">
+              <div class="fighter-avatar" id="ba-enemy-avatar">👹</div>
+              <div class="fighter-name" id="ba-enemy-name">상대</div>
+              <div class="fighter-level" id="ba-enemy-level">+0 Normal</div>
+              <div class="hp-bar-label">
+                <span>HP</span>
+                <span id="ba-enemy-hp-text">500/500</span>
+              </div>
+              <div class="hp-bar-wrap">
+                <div class="hp-bar-fill hp-bar-enemy" id="ba-enemy-hp" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn Indicator -->
+          <div class="turn-indicator" id="turn-indicator">상대 선택</div>
+
+          <!-- Battle Log -->
+          <div class="card">
+            <div class="card-title">전투 기록</div>
+            <div class="battle-log-box" id="battle-log"></div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card">
+            <div class="card-title">스킬 선택</div>
+            <div class="skills-grid" id="skills-grid"></div>
+          </div>
+
+          <!-- Flee -->
+          <button class="btn btn-ghost btn-sm btn-w100" id="btn-flee" style="margin-top:4px">
+            🏃 전투 포기 (패배 처리)
+          </button>
+
+        </div>
+      </div>
+
+    </div><!-- /screen-battle -->
+
+    <!-- ─── STOCK (주식) ───────────────────────── -->
+    <div id="screen-stock" class="game-screen">
+
+      <div class="stock-portfolio-header">
+        <div>
+          <div style="font-size:0.72rem;color:var(--text-sm)">포트폴리오 가치</div>
+          <div class="portfolio-value" id="portfolio-value">0 Lua</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.72rem;color:var(--text-sm)">평가 손익</div>
+          <div class="portfolio-pnl" id="portfolio-pnl">—</div>
+        </div>
+      </div>
+
+      <div class="stock-list" id="stock-list"></div>
+
+      <div style="text-align:center;margin-top:14px;font-size:0.72rem;color:var(--text-sm)">
+        ⏱ 30초마다 주가 자동 업데이트
+      </div>
+
+    </div><!-- /screen-stock -->
+
+    <!-- ─── SHOP (상점) ────────────────────────── -->
+    <div id="screen-shop" class="game-screen">
+
+      <div class="sec-header" style="margin-bottom:20px">
+        <div class="sec-title">🛒 루미노아 상점</div>
+      </div>
+
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div class="shop-item-icon">🛡️</div>
+          <div class="shop-item-name">보호석</div>
+          <div class="shop-item-desc">강화 실패 시 아이템 파괴를 1회 방지 (+11~+20)</div>
+          <div class="shop-item-price">💎 5,000</div>
+          <div class="shop-item-count" id="inv-protection">보유: 0개</div>
+          <button class="btn btn-primary btn-sm btn-w100" data-shop="protection">구매</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-icon">📜</div>
+          <div class="shop-item-name">성공 주문서</div>
+          <div class="shop-item-desc">강화 성공률을 20% 보정 (1회용)</div>
+          <div class="shop-item-price">💎 8,000</div>
+          <div class="shop-item-count" id="inv-success">보유: 0개</div>
+          <button class="btn btn-primary btn-sm btn-w100" data-shop="successScroll">구매</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-icon">🔒</div>
+          <div class="shop-item-name">안전 주문서</div>
+          <div class="shop-item-desc">+11~+15 실패 시 레벨 하락 방지</div>
+          <div class="shop-item-price">💎 3,000</div>
+          <div class="shop-item-count" id="inv-safety">보유: 0개</div>
+          <button class="btn btn-primary btn-sm btn-w100" data-shop="safetyScroll">구매</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-icon">💰</div>
+          <div class="shop-item-name">루아 팩 (50,000)</div>
+          <div class="shop-item-desc">루아 50,000 즉시 획득 (광고 시청)</div>
+          <div class="shop-item-price">🎯 무료</div>
+          <div class="shop-item-count" id="ad-cooldown">하루 3회</div>
+          <button class="btn btn-accent btn-sm btn-w100" data-shop="adLua">시청하기</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-icon">🔮</div>
+          <div class="shop-item-name">보호석 10개</div>
+          <div class="shop-item-desc">보호석을 10개 한 번에 구매 (10% 할인)</div>
+          <div class="shop-item-price">💎 45,000</div>
+          <div class="shop-item-count" id="inv-protection-10">보유: 0개</div>
+          <button class="btn btn-primary btn-sm btn-w100" data-shop="protection10">구매</button>
+        </div>
+        <div class="shop-item" style="border-color:rgba(255,215,0,0.4)">
+          <div class="shop-item-icon">🎁</div>
+          <div class="shop-item-name">스타터 번들</div>
+          <div class="shop-item-desc">보호석 5개 + 성공 주문서 3개 + 안전 주문서 3개</div>
+          <div class="shop-item-price" style="color:var(--legend)">💎 25,000</div>
+          <div class="shop-item-count">정가 대비 50% 할인</div>
+          <button class="btn btn-sm btn-w100" style="background:linear-gradient(135deg,#d97706,#fbbf24);color:#fff" data-shop="bundle">구매</button>
+        </div>
+      </div>
+
+      <!-- Minigame -->
+      <div class="minigame-section">
+        <div class="sec-header">
+          <div class="sec-title">🎲 홀짝 미니게임</div>
+        </div>
+        <div class="odd-even-game">
+          <p style="font-size:0.82rem;color:var(--text-sm);margin-bottom:12px">
+            홀(Odd) 또는 짝(Even)을 맞추면 베팅액의 2배 획득!
+          </p>
+          <div class="oe-bet-row">
+            <input type="number" class="qty-input" id="oe-bet" placeholder="베팅 Lua" min="100" max="1000000" value="1000">
+          </div>
+          <div class="oe-choice-row">
+            <button class="oe-choice" data-choice="odd">🎯 홀 (Odd)</button>
+            <button class="oe-choice" data-choice="even">🎯 짝 (Even)</button>
+          </div>
+          <button class="btn btn-accent btn-w100" id="btn-play-oe">베팅하기</button>
+          <div class="oe-result-display hidden" id="oe-result"></div>
+        </div>
+      </div>
+
+    </div><!-- /screen-shop -->
+
+    <!-- ─── RANKING (랭킹) ─────────────────────── -->
+    <div id="screen-rank" class="game-screen">
+      <div class="sec-header" style="margin-bottom:16px">
+        <div class="sec-title">🏆 랭킹</div>
+      </div>
+      <div class="rank-tabs">
+        <button class="rank-tab active" data-rank="level">강화 랭킹</button>
+        <button class="rank-tab" data-rank="pvp">PvP 랭킹</button>
+        <button class="rank-tab" data-rank="rich">부자 랭킹</button>
+      </div>
+      <div class="rank-list" id="rank-list"></div>
+    </div><!-- /screen-rank -->
+
+    <!-- ─── PROFILE (프로필) ───────────────────── -->
+    <div id="screen-profile" class="game-screen">
+
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar">🧙</div>
+        <div class="profile-name" id="profile-name">모험가</div>
+        <div class="profile-title" id="profile-title" style="min-height:18px"></div>
+        <div class="profile-rating" id="profile-rating">레이팅: 1000</div>
+        <div class="profile-rating" id="profile-streak" style="color:var(--accent)">출석 연속: 0일</div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="pstat">
+          <div class="pstat-value" id="ps-max-level" style="color:var(--legend)">+0</div>
+          <div class="pstat-label">최고 강화</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-value" id="ps-pvp-wins" style="color:var(--green)">0</div>
+          <div class="pstat-label">PvP 승리</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-value" id="ps-total-enh" style="color:var(--cyan)">0</div>
+          <div class="pstat-label">총 강화 시도</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-value" id="ps-total-lua" style="color:var(--accent)">0</div>
+          <div class="pstat-label">누적 루아</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-value" id="ps-success-rate" style="color:var(--green)">-</div>
+          <div class="pstat-label">강화 성공률</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-value" id="ps-achievements" style="color:var(--primary-lt)">0</div>
+          <div class="pstat-label">업적 달성</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title">인벤토리</div>
+        <div class="inventory-grid">
+          <div class="inv-item">
+            <div class="inv-icon">🛡️</div>
+            <div class="inv-qty" id="inv-qty-protection">0</div>
+            <div class="inv-name">보호석</div>
+          </div>
+          <div class="inv-item">
+            <div class="inv-icon">📜</div>
+            <div class="inv-qty" id="inv-qty-success">0</div>
+            <div class="inv-name">성공 주문서</div>
+          </div>
+          <div class="inv-item">
+            <div class="inv-icon">🔒</div>
+            <div class="inv-qty" id="inv-qty-safety">0</div>
+            <div class="inv-name">안전 주문서</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title">업적</div>
+        <div class="achievement-grid" id="achievement-grid"></div>
+      </div>
+
+      <div class="card danger-zone">
+        <div class="card-title">⚠️ 위험 영역</div>
+        <button class="btn btn-danger btn-sm btn-w100" id="btn-reset-confirm">게임 초기화</button>
+      </div>
+
+    </div><!-- /screen-profile -->
+
+  </div><!-- /game-screens -->
+
+  <!-- Bottom Navigation -->
+  <nav class="game-nav">
+    <button class="nav-btn active" data-screen="enhance">
+      <span class="nav-icon">⚡</span><span>강화</span>
+    </button>
+    <button class="nav-btn" data-screen="battle">
+      <span class="nav-icon">⚔️</span><span>대결</span>
+    </button>
+    <button class="nav-btn" data-screen="stock">
+      <span class="nav-icon">📈</span><span>주식</span>
+    </button>
+    <button class="nav-btn" data-screen="shop">
+      <span class="nav-icon">🛒</span><span>상점</span>
+    </button>
+    <button class="nav-btn" data-screen="rank">
+      <span class="nav-icon">🏆</span><span>랭킹</span>
+    </button>
+    <button class="nav-btn" data-screen="profile">
+      <span class="nav-icon">👤</span><span>프로필</span>
+    </button>
+  </nav>
+
+</div><!-- /game-container -->
+
+<!-- Notifications -->
+<div id="notif-container"></div>
+
+<!-- Modal -->
+<div id="modal-overlay" class="hidden">
+  <div class="modal-panel" id="modal-panel">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">제목</div>
+      <div class="modal-close" id="modal-close">✕</div>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/core.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/enhancement.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
