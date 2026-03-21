@@ -925,12 +925,13 @@ canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 500; }
   .btn-lg { padding: 12px 20px; font-size: 1rem; }
 
   .game-screen {
-    overflow-y: hidden;
+    overflow-y: auto;
     padding: 10px 10px calc(var(--nav-h) + 10px);
   }
 
   #screen-enhance {
     padding-bottom: calc(var(--nav-h) + 10px);
+    overflow-y: hidden;
   }
 
   #screen-enhance .enhance-layout {
