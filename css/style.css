@@ -935,7 +935,7 @@ canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 500; }
   }
 
   #screen-enhance .enhance-layout {
-    height: calc(100dvh - var(--hud-h) - var(--nav-h) - 22px);
+    height: calc(100dvh - var(--hud-h) - var(--nav-h) - 20px);
     gap: 8px;
     grid-auto-rows: min-content;
   }
