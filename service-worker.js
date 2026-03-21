@@ -1,18 +1,18 @@
 const CACHE_NAME = 'luminoa-cache-v1';
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/css/style.css',
-  '/js/core.js',
-  '/js/particles.js',
-  '/js/audio.js',
-  '/js/ui.js',
-  '/js/enhancement.js',
-  '/js/battle.js',
-  '/js/stock.js',
-  '/js/main.js',
-  '/assets/icon.svg'
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/style.css',
+  './js/core.js',
+  './js/particles.js',
+  './js/audio.js',
+  './js/ui.js',
+  './js/enhancement.js',
+  './js/battle.js',
+  './js/stock.js',
+  './js/main.js',
+  './assets/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
