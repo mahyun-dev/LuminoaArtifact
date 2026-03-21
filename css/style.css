@@ -39,6 +39,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   height: 100%;
+  min-height: 100dvh;
   overflow: hidden;
   font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
   background: var(--bg-deep);
@@ -906,6 +907,133 @@ canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 500; }
 }
 
 /* Responsive tweaks */
+@media (max-width: 768px) {
+  :root {
+    --hud-h: 48px;
+    --nav-h: 56px;
+  }
+
+  .setup-box {
+    gap: 14px;
+    padding: 24px 18px;
+    max-width: 340px;
+  }
+
+  .setup-logo { font-size: 1.5rem; }
+  .setup-desc { font-size: 0.82rem; line-height: 1.45; }
+  .input-field { padding: 11px 14px; font-size: 0.92rem; }
+  .btn-lg { padding: 12px 20px; font-size: 1rem; }
+
+  .game-screen {
+    overflow-y: hidden;
+    padding: 10px 10px calc(var(--nav-h) + 10px);
+  }
+
+  #screen-enhance {
+    padding-bottom: calc(var(--nav-h) + 10px);
+  }
+
+  #screen-enhance .enhance-layout {
+    height: calc(100dvh - var(--hud-h) - var(--nav-h) - 22px);
+    gap: 8px;
+    grid-auto-rows: min-content;
+  }
+
+  #screen-enhance .artifact-stage {
+    padding: 12px 8px;
+    gap: 9px;
+  }
+
+  #screen-enhance .orb-container {
+    width: 96px;
+    height: 96px;
+  }
+
+  #screen-enhance .orb-core {
+    width: 62px;
+    height: 62px;
+    font-size: 1rem;
+  }
+
+  #screen-enhance .artifact-grade-badge {
+    padding: 4px 9px;
+    font-size: 0.68rem;
+  }
+
+  #screen-enhance .artifact-name { font-size: 0.84rem; }
+
+  #screen-enhance .enhance-info { gap: 6px; }
+
+  #screen-enhance .info-cell {
+    padding: 7px 9px;
+    gap: 2px;
+  }
+
+  #screen-enhance .info-label { font-size: 0.62rem; }
+  #screen-enhance .info-value { font-size: 0.82rem; }
+  #screen-enhance .rate-bar-wrap { height: 6px; margin-top: 2px; }
+
+  #screen-enhance .enhance-options { gap: 6px; }
+
+  #screen-enhance .option-row {
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  #screen-enhance .option-label { font-size: 0.74rem; }
+  #screen-enhance .option-count { font-size: 0.66rem; }
+
+  #screen-enhance .toggle-switch {
+    width: 36px;
+    height: 20px;
+  }
+
+  #screen-enhance .toggle-thumb {
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+  }
+
+  #screen-enhance .toggle-switch input:checked ~ .toggle-thumb {
+    transform: translateX(16px);
+  }
+
+  #screen-enhance .btn-enhance {
+    padding: 11px;
+    font-size: 0.9rem;
+    border-radius: 10px;
+  }
+
+  #screen-enhance .card {
+    padding: 9px;
+    border-radius: 10px;
+  }
+
+  #screen-enhance .card-title {
+    margin-bottom: 8px;
+    font-size: 0.62rem;
+  }
+
+  #screen-enhance .enhance-log {
+    max-height: 56px;
+    padding: 6px;
+    gap: 2px;
+  }
+
+  #screen-enhance .log-item {
+    font-size: 0.64rem;
+    padding: 1px 0;
+  }
+
+  .nav-btn {
+    font-size: 0.58rem;
+    gap: 1px;
+  }
+
+  .nav-btn .nav-icon { font-size: 1.12rem; }
+}
+
 @media (max-width: 360px) {
   .skills-grid     { grid-template-columns: 1fr 1fr; }
   .shop-grid       { grid-template-columns: 1fr; }
